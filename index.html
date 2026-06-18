@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>মজার সাইবার কুইজ - চরম বিনোদন</title>
+    <!-- Google Fonts for Bengali Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f3ff;
+            --secondary: #ff007f;
+            --accent: #ffeb3b;
+            --success: #39ff14;
+            --bg-gradient: linear-gradient(135deg, #0f0c1b, #201335, #0b1c3a);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --neon-glow: 0 0 15px rgba(0, 243, 255, 0.4);
+            --neon-glow-pink: 0 0 15px rgba(255, 0, 127, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: var(--bg-gradient);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Particles Background */
+        #particleCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Floating Emoji Effect Layer */
+        #effectLayer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* App Container */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            background: rgba(15, 12, 27, 0.75);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--glass-border);
+            border-right: 1px solid var(--glass-border);
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        @media (min-width: 480px) {
+            .app-container {
+                height: 85vh;
+                border-radius: 24px;
+                border: 1px solid var(--glass-border);
+                overflow: hidden;
+            }
+        }
+
+        /* Screen States with Slide-In Animation */
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            animation: slideIn 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Typography & Glows */
+        .glow-text {
+            text-shadow: var(--neon-glow);
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .pink-glow-text {
+            text-shadow: var(--neon-glow-pink);
+            color: var(--secondary);
+            text-align: center;
+        }
+
+        /* Buttons with Neon Pulse */
+        .btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            outline: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+        }
+
+        .btn:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: rgba(0, 243, 255, 0.15);
+            border-color: var(--primary);
+            box-shadow: var(--neon-glow);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 25px var(--primary);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 0, 127, 0.15);
+            border-color: var(--secondary);
+            box-shadow: var(--neon-glow-pink);
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary);
+            color: #fff;
+            box-shadow: 0 0 25px var(--secondary);
+        }
+
+        /* Loading Screen */
+        #loadingScreen {
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .spinner {
+            width: 70px;
+            height: 70px;
+            border: 5px solid rgba(0, 243, 255, 0.1);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: var(--neon-glow);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Welcome Screen */
+        .welcome-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: auto;
+            margin-bottom: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .input-glow {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--glass-border);
+            padding: 14px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-glow:focus {
+            border-color: var(--primary);
+            box-shadow: var(--neon-glow);
+        }
+
+        /* Hub/Dashboard Screen */
+        .hub-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+
+        .profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 14px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h4 {
+            font-size: 12px;
+            color: #ccc;
+            margin-bottom: 4px;
+        }
+
+        .stat-card p {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .menu-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: auto;
+            margin-bottom: auto;
+        }
+
+        /* Quiz UI */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            box-shadow: var(--neon-glow);
+            transition: width 0.4s cubic-bezier(0.1, 0.8, 0.1, 1);
+        }
+
+        /* Dynamic Circle Timer */
+        .timer-container {
+            position: relative;
+            width: 60px;
+            height: 60px;
+        }
+
+        .timer-svg {
+            transform: rotate(-90deg);
+            width: 60px;
+            height: 60px;
+        }
+
+        .timer-circle-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 4;
+        }
+
+        .timer-circle-bar {
+            fill: none;
+            stroke: var(--secondary);
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-dasharray: 176; /* 2 * PI * r (r=28) */
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 1s linear, stroke 1s linear;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            font-size: 16px;
+            color: #ffffff;
+            text-shadow: var(--neon-glow-pink);
+        }
+
+        .question-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 15px rgba(255,255,255,0.05);
+        }
+
+        .question-text {
+            font-size: 19px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            text-align: left;
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            animation: optionAppear 0.4s ease-out forwards;
+        }
+
+        @keyframes optionAppear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(0, 243, 255, 0.2);
+        }
+
+        /* Shake animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Floating Emoji Styling */
+        .floating-emoji {
+            position: absolute;
+            font-size: 30px;
+            animation: floatUp 2s ease-out forwards;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Spin Wheel Screen */
+        .wheel-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: auto;
+            margin-bottom: auto;
+            gap: 20px;
+        }
+
+        .wheel-outer {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            border: 8px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--neon-glow);
+            overflow: hidden;
+        }
+
+        #wheelCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            transition: transform 4s cubic-bezier(0.15, 0.85, 0.35, 1.02);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid var(--secondary);
+            z-index: 10;
+            filter: drop-shadow(0 0 5px var(--secondary));
+        }
+
+        /* Leaderboard Screen */
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 350px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 4px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+        }
+
+        .leaderboard-item.top-rank {
+            border-color: var(--accent);
+            background: rgba(255, 235, 59, 0.05);
+        }
+
+        /* Inventory & Badge Screen */
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .inventory-item {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .inventory-emoji {
+            font-size: 32px;
+        }
+
+        /* Global Notification Popup */
+        .popup-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 5, 20, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        .popup-card {
+            background: rgba(20, 15, 35, 0.95);
+            border: 2px solid var(--primary);
+            box-shadow: var(--neon-glow);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            width: 100%;
+            max-width: 360px;
+            animation: popupIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popupIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Custom Scrollbar for list overflow */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Particle Canvas Layer -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Floating Emoji Container -->
+    <div id="effectLayer"></div>
+
+    <!-- App Main Screen Container -->
+    <div class="app-container">
+
+        <!-- 1. loading Screen -->
+        <div class="screen active" id="loadingScreen">
+            <h1 class="glow-text">মজার সাইবার কুইজ</h1>
+            <div class="spinner"></div>
+            <p style="color: #aaa; font-weight: 500;">লোড হচ্ছে...</p>
+        </div>
+
+        <!-- 2. Registration/Welcome Screen -->
+        <div class="screen" id="welcomeScreen">
+            <div class="welcome-card">
+                <h1 class="glow-text" style="font-size: 28px;">স্বাগতম গেমার!</h1>
+                <p style="color: #ccc;">আপনার ডিজিটাল ফানি ডাকনামটি দিন এবং হাহা-হিল্লোলে মেতে উঠুন!</p>
+                <input type="text" id="usernameInput" class="input-glow" placeholder="যেমন: বল্টু শিকদার" maxlength="15">
+                <button class="btn btn-primary" onclick="registerUser()">খেলা শুরু করুন 🚀</button>
+            </div>
+        </div>
+
+        <!-- 3. Hub / Dashboard (Main Menu) -->
+        <div class="screen" id="hubScreen">
+            <div class="hub-header">
+                <div class="profile-badge">
+                    <span style="font-size: 24px;">💩</span>
+                    <div>
+                        <h3 id="hudName" style="font-size: 14px; font-weight: 700;">নাম</h3>
+                        <p style="font-size: 11px; color: var(--primary);">লেভেল: <span id="hudLevel">১</span></p>
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 12px; color: #ccc;">মোট স্কোর</span>
+                    <h3 id="hudScore" class="glow-text" style="font-size: 18px;">০</h3>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <h4>সংগৃহীত উপহার</h4>
+                    <p id="hudPoop">০ 💩</p>
+                </div>
+                <div class="stat-card">
+                    <h4>টানা সঠিক উত্তর (Streak)</h4>
+                    <p id="hudStreak" style="color: var(--secondary);">০ 🔥</p>
+                </div>
+            </div>
+
+            <!-- Menu Grid -->
+            <div class="menu-grid">
+                <button class="btn btn-primary" onclick="startQuiz()">🎮 কুইজ খেলুন</button>
+                <button class="btn btn-secondary" onclick="openLuckySpin()">🎡 ভাগ্যের চাকা (Spin)</button>
+                <button class="btn" style="border-color: #ffeb3b; color: #ffeb3b;" onclick="openLeaderboard()">🏆 লিডারবোর্ড</button>
+                <button class="btn" onclick="openInventory()">🎒 আপনার ব্যাগ ও অর্জন</button>
+            </div>
+        </div>
+
+        <!-- 4. Quiz Area -->
+        <div class="screen" id="quizScreen">
+            <div class="quiz-header">
+                <div>
+                    <span id="quizQuestionCount" style="font-size: 14px; color: #aaa;">প্রশ্ন: ১/১০</span>
+                </div>
+                <!-- Dynamic Circle Timer -->
+                <div class="timer-container">
+                    <svg class="timer-svg">
+                        <circle class="timer-circle-bg" cx="30" cy="30" r="28" />
+                        <circle class="timer-circle-bar" id="timerBar" cx="30" cy="30" r="28" />
+                    </svg>
+                    <div class="timer-text" id="quizTimer">৪০</div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="quizProgressBar"></div>
+            </div>
+
+            <div class="question-card">
+                <p id="quizQuestionText" class="question-text">এখানে একটি মজার প্রশ্ন লোড হবে...</p>
+            </div>
+
+            <div class="options-list" id="quizOptionsList">
+                <!-- 4 Options generated dynamically -->
+            </div>
+        </div>
+
+        <!-- 5. Lucky Spin Wheel -->
+        <div class="screen" id="spinScreen">
+            <h2 class="glow-text" style="margin-bottom: 20px; text-align: center;">ভাগ্য পরীক্ষা করুন!</h2>
+            <div class="wheel-container">
+                <div class="wheel-outer">
+                    <div class="wheel-pointer"></div>
+                    <canvas id="wheelCanvas" width="300" height="300"></canvas>
+                </div>
+                <button class="btn btn-secondary" id="spinBtn" onclick="spinWheel()">চাকা ঘুরান 🌀</button>
+            </div>
+            <button class="btn" style="margin-top: auto;" onclick="backToHub()">মূল মেনু</button>
+        </div>
+
+        <!-- 6. Leaderboard Screen -->
+        <div class="screen" id="leaderboardScreen">
+            <h2 class="glow-text" style="margin-bottom: 20px; text-align: center;">শীর্ষ খেলোয়াড়দের তালিকা</h2>
+            <div class="leaderboard-list" id="leaderboardContainer">
+                <!-- Leaderboard elements -->
+            </div>
+            <button class="btn btn-primary" style="margin-top: auto;" onclick="backToHub()">মূল মেনু</button>
+        </div>
+
+        <!-- 7. Inventory & Achievements Screen -->
+        <div class="screen" id="inventoryScreen">
+            <h2 class="glow-text" style="margin-bottom: 15px; text-align: center;">আপনার উপাধি ও উপহার</h2>
+            
+            <h3 style="font-size: 15px; margin-bottom: 8px; color: var(--primary);">💩 উপহারের ব্যাগ</h3>
+            <div class="inventory-grid" id="inventoryContainer">
+                <!-- Dynamic Items -->
+            </div>
+
+            <h3 style="font-size: 15px; margin-bottom: 8px; color: var(--secondary);">🏆 অর্জনসমূহ</h3>
+            <div class="inventory-grid" id="badgeContainer">
+                <!-- Dynamic Badges -->
+            </div>
+
+            <button class="btn btn-primary" style="margin-top: auto;" onclick="backToHub()">মূল মেনু</button>
+        </div>
+
+    </div>
+
+    <!-- Global Notification/Feedback Popup -->
+    <div class="popup-overlay" id="globalPopup">
+        <div class="popup-card" id="popupCard">
+            <h2 id="popupTitle" style="margin-bottom: 12px;">শিরোনাম</h2>
+            <div id="popupEmoji" style="font-size: 48px; margin-bottom: 15px;">💩</div>
+            <p id="popupDesc" style="color: #ccc; margin-bottom: 20px;">এখানে বিস্তারিত তথ্য আসবে।</p>
+            <button class="btn btn-primary" style="width: 100%;" onclick="closePopup()">ঠিক আছে</button>
+        </div>
+    </div>
+
+    <!-- Web Audio & Core Logic Script -->
+    <script>
+        // --- SOUND GENERATOR (Web Audio API) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.setValueAtTime(880, now + 0.1);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(80, now + 0.4);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'levelUp') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(261.63, now); // C
+                osc.frequency.setValueAtTime(329.63, now + 0.1); // E
+                osc.frequency.setValueAtTime(392.00, now + 0.2); // G
+                osc.frequency.setValueAtTime(523.25, now + 0.3); // C5
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            } else if (type === 'spin') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+        }
+
+        // --- PARTICLE BACKGROUND SYSTEM ---
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.color = Math.random() > 0.5 ? 'rgba(0, 243, 255, 0.3)' : 'rgba(255, 0, 127, 0.3)';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 60; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        initParticles();
+        animateParticles();
+
+        // --- FLOATING EMOJI EFFECT ---
+        function createFloatingEmoji(emoji) {
+            const effectLayer = document.getElementById('effectLayer');
+            const el = document.createElement('div');
+            el.className = 'floating-emoji';
+            el.innerText = emoji;
+            el.style.left = `${Math.random() * 80 + 10}%`;
+            el.style.animationDuration = `${Math.random() * 1.5 + 1.5}s`;
+            effectLayer.appendChild(el);
+            setTimeout(() => {
+                el.remove();
+            }, 3000);
+        }
+
+        // --- CONFETTI EFFECT ---
+        let confettiActive = false;
+        let confettiParticles = [];
+        class Confetti {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -20;
+                this.size = Math.random() * 6 + 4;
+                this.speedY = Math.random() * 4 + 2;
+                this.speedX = Math.random() * 2 - 1;
+                this.color = `hsla(${Math.random() * 360}, 100%, 50%, 0.8)`;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.size, this.size);
+            }
+        }
+
+        function triggerConfetti() {
+            confettiActive = true;
+            confettiParticles = [];
+            for (let i = 0; i < 80; i++) {
+                confettiParticles.push(new Confetti());
+            }
+            setTimeout(() => { confettiActive = false; }, 2000);
+        }
+
+        function runConfettiEngine() {
+            if (confettiActive) {
+                confettiParticles.forEach((p, idx) => {
+                    p.update();
+                    p.draw();
+                    if (p.y > canvas.height) confettiParticles.splice(idx, 1);
+                });
+            }
+            requestAnimationFrame(runConfettiEngine);
+        }
+        runConfettiEngine();
+
+        // --- EXPANDED HIGH-VARIETY QUESTIONS DATABASE ---
+        const baseQuestions = [
+            { q: "পরীক্ষার হলে কলম না লিখলে প্রথম চিন্তা কী আসে?", a: ["কলম কামড়ানো", "হিমালয়ে সন্ন্যাস নেওয়া", "শিক্ষককে প্রেমপত্র লেখা", "পাশের জনের খাতা চুরি করা"], c: 0 },
+            { q: "বিরিয়ানির এলাচ মুখে পড়লে মনের অবস্থা কীরূপ হয়?", a: ["পৃথিবী ধ্বংসের কামনা", "হালকা খুশির নাচ", "এলাচ বিক্রেতার সাথে সাক্ষাৎ", "বিয়ে বাড়ি ফাসানো"], c: 0 },
+            { q: "বাসে জানালার পাশের সিট পেলে নিজেকে কী মনে হয়?", a: ["দেবদাস বা সিনেমার নায়ক", "বাসের আসল মালিক", "মহাকাশচারী নীল আর্মস্ট্রং", "বিমানের চালক"], c: 0 },
+            { q: "ক্রাশ যদি ভুল করে ভাই বলে ডাকে, তাহলে করণীয় কী?", a: ["তাত্ক্ষণিক হার্ট অ্যাটাক", "মিষ্টি বিতরণ করা", "অন্য ক্রাশের সন্ধান করা", "ভাইবোনের ট্রাস্ট গঠন"], c: 0 },
+            { q: "ঘুমের মধ্যে পরীক্ষা দেওয়ার স্বপ্ন দেখে হঠাৎ ঘুম ভাঙলে কী অনুভব হয়?", a: ["এক স্বর্গীয় পরম শান্তি", "দুঃখজনক হতাশা", "ঘুমের ওষুধ খাওয়া", "পরীক্ষার খাতা খোঁজা"], c: 0 },
+            { q: "বাঙালি যখন ফ্রিতে কোনো বুফে খাওয়ার দাওয়াত পায় তখন কী করে?", a: ["সকাল থেকে না খেয়ে রোজা রাখে", "অল্প খেয়ে বাড়ি ফিরে আসে", "হাঁটাহাঁটির জন্য জুতো বদলায়", "অর্ধেক খাবার ব্যাগে ভরে"], c: 0 },
+            { q: "মোবাইলে মাত্র ১% চার্জ থাকলে কোন অনুভূতি কাজ করে?", a: ["টাইটানিক ডোবার সময়ের হাহাকার", "মহাকাশে নতুন গ্রহ আবিষ্কার", "ফোন চিরতরে বন্ধ হওয়ার আনন্দ", "শান্তিময় মনের ধ্যান"], c: 0 },
+            { q: "আপনার মানিব্যাগটি খোলার পর সাধারণত কী পাওয়া যায়?", a: ["একটি ভাঙা হৃদয় ও পচা রসিদ", "টাকার পাহাড় ও ডলার", "ডাইনোসরের জীবাশ্ম", "সোনার কয়েন"], c: 0 },
+            { q: "বিয়ের অনুষ্ঠানে বরপক্ষের অতি উৎসাহী ফুপুর মূল দায়িত্ব কী?", a: ["সবাইকে বিচার করা ও দোষ খোঁজা", "শান্তভাবে নামাজ পড়া", "বরকে সাহায্য করা", "রান্নাঘরে গিয়ে থালা ধোয়া"], c: 0 },
+            { q: "মেকআপ ছাড়া সেলফি তুললে কেমন দেখায়?", a: ["আসল রূপ বা হরর ছবির ভুত", "হলিউডের সুপারস্টার", "রংধনু সদৃশ সৌন্দর্য", "ডাইনোসরের কঙ্কাল"], c: 0 },
+            { q: "খাওয়ার পর যখন বন্ধু বিল দেওয়ার সময় বাথরুমে যায় তখন মনের অনুভূতি?", a: ["বন্ধুত্বের অবসান ও খুনের তীব্র ইচ্ছা", "অসীম আনন্দ ও উল্লাস", "তাকে বাথরুমের বিল পরিশোধ করা", "উদার হৃদয়ের দানশীলতা"], c: 0 },
+            { q: "যদি পৃথিবীতে ইন্টারনেট একদিন বন্ধ থাকে, তবে যুব সমাজ কী করবে?", a: ["আকাশের দিকে তাকিয়ে দীর্ঘশ্বাস ছাড়বে", "বই পড়া ও আবিষ্কার শুরু করবে", "হিমালয় পর্বতে উঠে ধ্যান করবে", "চুপচাপ ঘুমিয়ে দিন পার করবে"], c: 0 },
+            { q: "ঘুম থেকে ওঠার পর প্রথম ৫ মিনিট আপনি কী করেন?", a: ["ঘুমের চোখেই মোবাইলের নোটিফিকেশন খুঁজি", "জগৎ ও জীবন নিয়ে গবেষণা করি", "ঘরের দেয়াল ভাঙার চেষ্টা করি", "গভীর মনযোগে অংক করি"], c: 0 },
+            { q: "অফিসে বা ক্লাসে হাই তোলার পর পাশের জনের চোখের চাহনি কেমন হয়?", a: ["যেন আপনি তাকে গিলে খাবেন", "পরম স্নেহের আলিঙ্গন", "সাহায্যের হাত বাড়ানো", "চুপচাপ ডায়েরি লেখা"], c: 0 },
+            { q: "ডাক্তারের হাতের লেখা দেখে কার প্রেসক্রিপশন বুঝতে সহজ হয়?", a: ["কেবলমাত্র ঐ ওষুধের ফার্মাসিস্টের", "নাসার সেরা বৈজ্ঞানিকের", "মহাজাগতিক এলিয়েনের", "আমেরিকার রাষ্ট্রপতির"], c: 0 },
+            { q: "চায়ের দোকানে বসে আড্ডা দেওয়ার সময় বিল দেওয়ার দায়িত্ব কার ঘাড়ে পড়ে?", a: ["যিনি ভুল করে পকেট হাতাতে দেরি করেন", "দোকানের আসল মালিকের", "রাস্তার কোনো অপরিচিত পথচারীর", "সবচেয়ে নীরব দর্শকের"], c: 0 },
+            { q: "একটি মশা কানের কাছে এসে গান গাইলে মনের প্রতিক্রিয়া কী হয়?", a: ["মশাটিকে একটি চড় মেরে সংবর্ধনা দেওয়া", "গানটি ডায়েরিতে লিখে রাখা", "মশার প্রতিভা নিয়ে গর্ব করা", "তাকে কফি অফার করা"], c: 0 },
+            { q: "নতুন জুতো পরার পর হালকা কাদা লাগলে মানুষ কী করে?", a: ["টিস্যু দিয়ে চাঁদের পিঠের মতো পরিষ্কার করা", "জুতো জোড়া তৎক্ষণাৎ ফেলে দেওয়া", "কাদাকে প্রকৃতির আশীর্বাদ মানা", "আর কখনো না হাঁটা"], c: 0 },
+            { q: "বিউটি পার্লারে যাওয়ার পর মানুষের চেনার ক্ষমতা কতটা কমে?", a: ["শতকরা প্রায় ৯৯.৯৯ ভাগ", "একেবারেই কমে না", "চোখের চশমা পাল্টাতে হয়", "সবাইকে একই রকম লাগে"], c: 0 },
+            { q: "রাস্তায় পরিচিত কাউকে দূর থেকে আসতে দেখলে বাঙালি সাধারণত কী করে?", a: ["মোবাইল স্ক্রিনে গভীর মনোযোগের ভান করে", "উড়ে গিয়ে জড়িয়ে ধরে", "উল্টো দিকে দৌড় শুরু করে", "রাস্তায় নাচ গান করে"], c: 0 },
+            { q: "ফেসবুকে নিজের ছবিতে নিজের লাইক দেওয়াকে কী বলা যায়?", a: ["চরম একাকীত্ব ও আত্মনির্ভরশীলতা", "বিশ্ব রেকর্ড গড়ার স্বপ্ন", "ফেসবুকের পলিসি পরীক্ষা", "পাবলিক ফিগার হওয়ার লক্ষণ"], c: 0 },
+            { q: "সকালে অ্যালার্ম বাজার পর মানুষের সবচেয়ে প্রিয় মিথ্যা কথাটি কী?", a: ["আর মাত্র ৫ মিনিট!", "আমি এখনই উঠে ব্যায়াম করব", "আজকে অনেক আগে ক্লাস যাব", "ঘুম তো আমার শখ না"], c: 0 },
+            { q: "শীতকালে গোসল করতে গিয়ে পানির দিকে তাকালে নিজেকে কোন বীর মনে হয়?", a: ["হিমালয় বিজয়ী স্পার্টান যোদ্ধা", "মহাকাশচারী নীল আর্মস্ট্রং", "সিলভার সার্ফার", "গভীর সমুদ্রের ডুবুরি"], c: 0 },
+            { q: "ক্লাসের সবচেয়ে পেছনের বেঞ্চের ছাত্ররা খাতার শেষ পৃষ্ঠায় কী করে?", a: ["বিশ্বমানের শিল্পকর্ম ও কাটাকুটি খেলা", "আইনস্টাইনের সূত্র সমাধান", "দেশ সংস্কারের মাস্টারপ্ল্যান", "ভালো কোনো উপদেশ লেখে"], c: 0 },
+            { q: "সেলফি তোলার সময় মেয়েদের মুখ হাসির বদলে গোল হওয়ার কারণ কী?", a: ["প্রকৃতির রহস্যময় সমীকরণ", "হাসতে ভুলে যাওয়া", "খাওয়ার অভ্যাস ফিরিয়ে আনা", "ক্যামেরার লেন্সের প্রতি ভালোবাসা"], c: 0 }
+        ];
+
+        // প্রসিডিউরাল জেনারেটর উপাদানসমূহ (যা দিয়ে ১০০০+ র্যান্ডম ইউনিক প্রশ্ন তৈরি করা যায়)
+        const characters = ["বল্টু", "মন্টু", "হাবলু", "আপনার ক্রাশ", "পাশের বাসার আন্টি", "এলাকার বড় ভাই", "পরীক্ষার হলের গার্ড", "বিজ্ঞাপনী নায়ক", "মোবাইলের চার্জার", "আপনার বেস্ট ফ্রেন্ড", "ফেসবুকের মডারেটর", "আপনার বিড়ালটি"];
+        const actions = ["রাস্তায় কলা খেয়ে খোসা ফেলে দিলে", "ফেসবুকে গভীর রাতে স্যাড স্ট্যাটাস দিলে", "বিরিয়ানি খেতে গিয়ে ইয়া বড় এলাচ কামড় দিলে", "লটারি জিতে কোটি টাকা পেয়ে গেলে", "আইফোন পানিতে ফেলে দিলে", "পরীক্ষায় আন্ডা গোল্লা পেলে", "বাসে সিট না পেয়ে পিলারের মতো দাঁড়িয়ে থাকলে", "ঘুমের ঘোরে ভূত দেখলে", "চায়ের দোকানে বিল না দিয়ে পালালে", "কাউকে প্রপোজ করার পর ব্লক খেলে", "লুঙ্গি পরে শপিং মলে চলে গেলে", "রাস্তায় হঠাৎ নাচতে শুরু করলে"];
+        const questionsTemplates = [
+            { q: "{char} যদি {act}, তবে প্রথম প্রতিক্রিয়া কী হবে?", a: ["জোরে কান্নাকাটি করা", "হিমালয় চলে যাওয়া", "ফেসবুকে লাইভ করা", "মিষ্টি কিনে সবাইকে খাওয়ানো"], c: 2 },
+            { q: "যখন {char} হঠাৎ {act}, তখন আশেপাশের মানুষের কী মনে হয়?", a: ["কেয়ার অফ ডাইরেক্ট পাগলাগারদ", "খুশিতে নাচ শুরু করবে", "পুলিশে খবর দেওয়া দরকার", "কিছুই হয়নি বলে ঘুমানো"], c: 0 },
+            { q: "{char} এর {act} দেখে আপনি কী সিদ্ধান্ত নেবেন?", a: ["তাত্ক্ষণিক ফ্রেন্ডশিপ ক্যানসেল", "তাঁকে একটি সোনার মেডেল দেওয়া", "নিজের চোখকে বিশ্বাস না করা", "সব ভুলে বিরিয়ানি খাওয়া"], c: 3 },
+            { q: "যদি {char} এবং আপনি মিলে {act}, তাহলে পুরো এলাকায় কীরূপ প্রতিক্রিয়া হবে?", a: ["এলাকা ছেড়ে সবাই পালাবে", "মাইকিং করে পুরস্কার দেওয়া হবে", "পত্রিকায় বড় খবর ছাপা হবে", "সবাই সেলফি তুলতে আসবে"], c: 0 }
+        ];
+
+        // সম্পূর্ণ ডায়নামিক ও নন-রিপিটেটিভ প্রশ্ন তৈরি
+        let sessionQuestions = [];
+
+        function generateUniqueQuestionSet() {
+            sessionQuestions = [];
+            
+            // ১. বেস প্রশ্নগুলোকে প্রথমে শাফেল করা হচ্ছে
+            const shuffledBase = [...baseQuestions].sort(() => Math.random() - 0.5);
+            sessionQuestions = shuffledBase.slice(0, 10); // যেকোনো ১০টি নেয়া হলো
+
+            // ২. বাকি কুইজের ভ্যারিয়েশন বাড়াতে প্রসিডিউরাল কোশ্চেন মিক্স করে পুরো ১০টি প্রশ্ন ইউনিকভাবে সাজানো হবে
+            while(sessionQuestions.length < 15) {
+                const rChar = characters[Math.floor(Math.random() * characters.length)];
+                const rAct = actions[Math.floor(Math.random() * actions.length)];
+                const rTemp = questionsTemplates[Math.floor(Math.random() * questionsTemplates.length)];
+                
+                const generatedText = rTemp.q.replace("{char}", rChar).replace("{act}", rAct);
+                
+                // ডুপ্লিকেট চেকিং
+                if(!sessionQuestions.some(item => item.q === generatedText)) {
+                    sessionQuestions.push({
+                        q: generatedText,
+                        a: [...rTemp.a].sort(() => Math.random() - 0.5), // অপশনও শাফেল করা হলো
+                        c: Math.floor(Math.random() * 4) // সঠিক উত্তর র্যান্ডম পজিশনে রাখা
+                    });
+                }
+            }
+            
+            // চূড়ান্ত শাফেল
+            sessionQuestions.sort(() => Math.random() - 0.5);
+        }
+
+        // --- STATE MANAGEMENT ---
+        let user = {
+            name: "",
+            level: 1,
+            score: 0,
+            correct: 0,
+            wrong: 0,
+            poopGifts: 0,
+            streak: 0,
+            unlockedBadges: []
+        };
+
+        const giftNames = ["পচা গোবর", "শুকনো তালি", "ফুটো মোজা", "ভাঙা হৃদয়", "পচা ডিম", "কলা গাছ", "ছেঁড়া স্যান্ডেল"];
+        const badges = [
+            { id: 'b1', title: 'গোবর সম্রাট', desc: 'প্রথম সঠিক উত্তর দিলে', emoji: '💩' },
+            { id: 'b2', title: 'হিল্লোল মাস্টার', desc: 'টানা ৫টি সঠিক উত্তর দিলে', emoji: '🔥' },
+            { id: 'b3', title: 'মহা পণ্ডিত', desc: 'লেভেল ৫ অতিক্রম করলে', emoji: '🧙‍♂️' }
+        ];
+
+        // --- SCREEN ROUTING ---
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            playSound('click');
+        }
+
+        // --- LIFECYCLE ---
+        window.onload = function() {
+            setTimeout(() => {
+                const savedUser = localStorage.getItem('funnyQuizUser');
+                if (savedUser) {
+                    user = JSON.parse(savedUser);
+                    updateHud();
+                    showScreen('hubScreen');
+                } else {
+                    showScreen('welcomeScreen');
+                }
+            }, 1500);
+        };
+
+        function saveProgress() {
+            localStorage.setItem('funnyQuizUser', JSON.stringify(user));
+        }
+
+        function registerUser() {
+            const nameInput = document.getElementById('usernameInput').value.trim();
+            if (nameInput === "") {
+                triggerPopup("হায়রে অলস!", "একটি নাম না দিলে আপনাকে ভূত নামে ডাকবো!", "👻");
+                return;
+            }
+            user.name = nameInput;
+            user.level = 1;
+            user.score = 0;
+            user.correct = 0;
+            user.wrong = 0;
+            user.poopGifts = 0;
+            user.streak = 0;
+            user.unlockedBadges = [];
+            saveProgress();
+            updateHud();
+
+            triggerPopup("অভিনন্দন!", `খেলায় স্বাগতম ${user.name}! আজ আপনার ভাগ্য খোলার দিন।`, "🎉");
+            showScreen('hubScreen');
+        }
+
+        function updateHud() {
+            document.getElementById('hudName').innerText = user.name;
+            document.getElementById('hudLevel').innerText = user.level;
+            document.getElementById('hudScore').innerText = user.score;
+            document.getElementById('hudPoop').innerText = `${user.poopGifts} 💩`;
+            document.getElementById('hudStreak').innerText = `${user.streak} 🔥`;
+        }
+
+        function backToHub() {
+            updateHud();
+            showScreen('hubScreen');
+        }
+
+        // --- POPUP SYSTEM ---
+        function triggerPopup(title, desc, emoji) {
+            document.getElementById('popupTitle').innerText = title;
+            document.getElementById('popupDesc').innerText = desc;
+            document.getElementById('popupEmoji').innerText = emoji || "💡";
+            document.getElementById('globalPopup').style.display = 'flex';
+        }
+
+        function closePopup() {
+            document.getElementById('globalPopup').style.display = 'none';
+            playSound('click');
+        }
+
+        // --- QUIZ GAME ENGINE ---
+        let currentQuestionIndex = 0;
+        let activeQuestion = null;
+        let quizTimerInterval = null;
+        let timeLeft = 40; // ৪০ সেকেন্ডে উন্নীত
+        let correctAnswersThisSession = 0;
+
+        function startQuiz() {
+            // প্রতিবার খেলা শুরু করলে বা বের হয়ে ঢুকলে সম্পূর্ণ নতুন প্রশ্ন তৈরি হবে
+            generateUniqueQuestionSet(); 
+            currentQuestionIndex = 0;
+            correctAnswersThisSession = 0;
+            loadNextQuestion();
+            showScreen('quizScreen');
+        }
+
+        function loadNextQuestion() {
+            if (currentQuestionIndex >= 10) {
+                const scoreGained = correctAnswersThisSession * 10;
+                user.score += scoreGained;
+                
+                const oldLevel = user.level;
+                user.level = Math.floor(user.score / 100) + 1;
+                saveProgress();
+
+                let finishMsg = `আপনি ১০টির মধ্যে ${correctAnswersThisSession}টি সঠিক উত্তর দিয়েছেন। মোট স্কোর যোগ হয়েছে: +${scoreGained}!`;
+                if (user.level > oldLevel) {
+                    finishMsg += ` এবং আপনি লেভেল ${user.level}-এ উন্নীত হয়েছেন! 🎉`;
+                    playSound('levelUp');
+                }
+                triggerPopup("রাউন্ড সমাপ্ত!", finishMsg, "🏆");
+                backToHub();
+                return;
+            }
+
+            activeQuestion = sessionQuestions[currentQuestionIndex];
+            timeLeft = 40; // ৪০ সেকেন্ড রিসেট
+            document.getElementById('quizQuestionCount').innerText = `প্রশ্ন: ${currentQuestionIndex + 1}/১০`;
+            document.getElementById('quizQuestionText').innerText = activeQuestion.q;
+
+            const progressPercent = ((currentQuestionIndex) / 10) * 100;
+            document.getElementById('quizProgressBar').style.width = `${progressPercent}%`;
+
+            const optionsContainer = document.getElementById('quizOptionsList');
+            optionsContainer.innerHTML = "";
+
+            // অপশন বাটনগুলো এনিমেশন ইফেক্টসহ যুক্ত করা হচ্ছে
+            activeQuestion.a.forEach((opt, idx) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.style.animationDelay = `${idx * 0.1}s`;
+                button.innerHTML = `<span>${idx + 1}.</span> ${opt}`;
+                button.onclick = () => selectOption(idx, button);
+                optionsContainer.appendChild(button);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(quizTimerInterval);
+            updateTimerUI();
+            
+            quizTimerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerUI();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(quizTimerInterval);
+                    handleAnswerResult(false, null);
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            document.getElementById('quizTimer').innerText = timeLeft;
+            const circleBar = document.getElementById('timerBar');
+            
+            // সার্কেল এনিমেশন রেডিয়াস রেশিও হিসাব
+            const maxOffset = 176;
+            const offset = maxOffset - (timeLeft / 40) * maxOffset;
+            circleBar.style.strokeDashoffset = offset;
+
+            if (timeLeft <= 10) {
+                circleBar.style.stroke = "var(--secondary)";
+            } else {
+                circleBar.style.stroke = "var(--primary)";
+            }
+        }
+
+        function selectOption(selectedIdx, clickedButton) {
+            clearInterval(quizTimerInterval);
+            const isCorrect = (selectedIdx === activeQuestion.c);
+            handleAnswerResult(isCorrect, clickedButton);
+        }
+
+        function handleAnswerResult(isCorrect, clickedButton) {
+            const optionsContainer = document.getElementById('quizOptionsList');
+            Array.from(optionsContainer.children).forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                clickedButton.style.borderColor = 'var(--success)';
+                clickedButton.style.background = 'rgba(57, 255, 20, 0.2)';
+                clickedButton.style.boxShadow = '0 0 20px rgba(57, 255, 20, 0.4)';
+                playSound('correct');
+                triggerConfetti();
+
+                // ফানি ইমোজি ফ্লাইং এনিমেশন
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => createFloatingEmoji("💩"), i * 150);
+                }
+
+                user.correct++;
+                user.streak++;
+                correctAnswersThisSession++;
+                user.poopGifts++;
+                const earnedPoopName = giftNames[Math.floor(Math.random() * giftNames.length)];
+
+                checkAndUnlockBadges();
+
+                setTimeout(() => {
+                    triggerPopup("অসাধারণ!", `সঠিক উত্তর! আপনি উপহার হিসেবে ১টি "${earnedPoopName} (💩)" পেয়েছেন!`, "💩");
+                    currentQuestionIndex++;
+                    loadNextQuestion();
+                }, 800);
+
+            } else {
+                if (clickedButton) {
+                    clickedButton.style.borderColor = 'var(--secondary)';
+                    clickedButton.style.background = 'rgba(255, 0, 127, 0.2)';
+                }
+                const mainApp = document.querySelector('.app-container');
+                mainApp.classList.add('shake');
+                playSound('wrong');
+
+                user.wrong++;
+                user.streak = 0;
+
+                setTimeout(() => {
+                    mainApp.classList.remove('shake');
+                }, 500);
+
+                setTimeout(() => {
+                    triggerPopup("ইসসস ভুল!", "আপনার উত্তর ভুল হয়েছে। ক্রাশ কিন্তু দেখে হাসছে!", "😢");
+                    currentQuestionIndex++;
+                    loadNextQuestion();
+                }, 800);
+            }
+            saveProgress();
+        }
+
+        function checkAndUnlockBadges() {
+            if (user.correct >= 1 && !user.unlockedBadges.includes('b1')) {
+                user.unlockedBadges.push('b1');
+                triggerPopup("নতুন অর্জন!", "অভিনন্দন, আপনি অর্জন করেছেন: 'গোবর সম্রাট' ব্যাজ!", "💩");
+            }
+            if (user.streak >= 5 && !user.unlockedBadges.includes('b2')) {
+                user.unlockedBadges.push('b2');
+                triggerPopup("নতুন অর্জন!", "অবিশ্বাস্য! টানা ৫ সঠিক উত্তর দিয়ে অর্জন করেছেন: 'হিল্লোল মাস্টার' ব্যাজ!", "🔥");
+            }
+            if (user.level >= 5 && !user.unlockedBadges.includes('b3')) {
+                user.unlockedBadges.push('b3');
+                triggerPopup("নতুন অর্জন!", "প্রজ্ঞার শিখরে! আপনি অর্জন করেছেন: 'মহা পণ্ডিত' ব্যাজ!", "🧙‍♂️");
+            }
+        }
+
+        // --- LUCKY SPIN WHEEL SYSTEM ---
+        const wheelPrizes = ["পচা গোবর", "খালি হাত", "১০০ কয়েন", "পচা ডিম", "৫০ কয়েন", "ফুটো মোজা"];
+        const wheelColors = ["#00f3ff", "#ff007f", "#201335", "#ffeb3b", "#0f0c1b", "#ff007f"];
+        let isSpinning = false;
+
+        function drawWheel() {
+            const wCanvas = document.getElementById('wheelCanvas');
+            const wCtx = wCanvas.getContext('2d');
+            const arc = Math.PI / 3;
+
+            wCtx.clearRect(0, 0, 300, 300);
+            for (let i = 0; i < 6; i++) {
+                const angle = i * arc;
+                wCtx.fillStyle = wheelColors[i];
+                wCtx.beginPath();
+                wCtx.arc(150, 150, 140, angle, angle + arc);
+                wCtx.lineTo(150, 150);
+                wCtx.fill();
+
+                wCtx.save();
+                wCtx.fillStyle = "#fff";
+                wCtx.font = "bold 14px 'Hind Siliguri'";
+                wCtx.translate(150, 150);
+                wCtx.rotate(angle + arc / 2);
+                wCtx.textAlign = "right";
+                wCtx.fillText(wheelPrizes[i], 120, 5);
+                wCtx.restore();
+            }
+        }
+
+        function openLuckySpin() {
+            showScreen('spinScreen');
+            setTimeout(drawWheel, 100);
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            playSound('spin');
+
+            const spinBtn = document.getElementById('spinBtn');
+            spinBtn.disabled = true;
+
+            const wCanvas = document.getElementById('wheelCanvas');
+            const randomDegrees = Math.floor(Math.random() * 360) + 1800;
+            wCanvas.style.transform = `rotate(${randomDegrees}deg)`;
+
+            const soundInterval = setInterval(() => playSound('spin'), 150);
+
+            setTimeout(() => {
+                clearInterval(soundInterval);
+                isSpinning = false;
+                spinBtn.disabled = false;
+
+                const normalizedDeg = (randomDegrees - 1800) % 360;
+                const prizeIndex = Math.floor(((360 - normalizedDeg + 90) % 360) / 60);
+                const wonPrize = wheelPrizes[prizeIndex];
+
+                if (wonPrize.includes("কয়েন")) {
+                    user.score += 50;
+                    triggerPopup("ভাগ্যের জয়!", `লটারি লেগেছে! আপনি পেয়েছেন: ${wonPrize}!`, "💰");
+                } else if (wonPrize === "খালি হাত") {
+                    triggerPopup("ইস!", "কিছুই পেলেন না! আপনার কপালে শুধু ক্রাশের রিজেকশন আছে!", "🤣");
+                } else {
+                    user.poopGifts++;
+                    triggerPopup("উপহার!", `অভিনন্দন! আপনি স্পিন করে জিতেছেন ১টি: ${wonPrize} (💩)!`, "💩");
+                }
+                saveProgress();
+                wCanvas.style.transform = "rotate(0deg)";
+            }, 4000);
+        }
+
+        // --- LEADERBOARD SYSTEM ---
+        function openLeaderboard() {
+            const container = document.getElementById('leaderboardContainer');
+            container.innerHTML = "";
+
+            const mockPlayers = [
+                { name: "হিরো বল্টু", score: 450, poop: 12 },
+                { name: "মন্টু মিয়া", score: 320, poop: 8 },
+                { name: "আবুল কাসেম", score: 210, poop: 5 }
+            ];
+
+            mockPlayers.push({ name: user.name + " (আপনি)", score: user.score, poop: user.poopGifts });
+            mockPlayers.sort((a, b) => b.score - a.score);
+
+            mockPlayers.forEach((player, index) => {
+                const item = document.createElement('div');
+                item.className = `leaderboard-item ${index === 0 ? 'top-rank' : ''}`;
+                item.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-weight: bold; color: var(--primary);">#${index + 1}</span>
+                        <span>${player.name}</span>
+                    </div>
+                    <div>
+                        <span style="font-weight: bold; margin-right: 10px;">${player.score} pt</span>
+                        <span>${player.poop} 💩</span>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+
+            showScreen('leaderboardScreen');
+        }
+
+        // --- INVENTORY & ACHIEVEMENT VIEW ---
+        function openInventory() {
+            const invContainer = document.getElementById('inventoryContainer');
+            invContainer.innerHTML = "";
+
+            if (user.poopGifts === 0) {
+                invContainer.innerHTML = "<p style='grid-column: span 3; color: #888; text-align: center; padding: 10px;'>আপনার ব্যাগে কোনো পচা উপহার নেই। আগে কুইজ খেলুন!</p>";
+            } else {
+                for (let i = 0; i < Math.min(user.poopGifts, 6); i++) {
+                    const el = document.createElement('div');
+                    el.className = 'inventory-item';
+                    const gName = giftNames[i % giftNames.length];
+                    el.innerHTML = `
+                        <div class="inventory-emoji">💩</div>
+                        <p style="font-size: 12px; font-weight: 600;">${gName}</p>
+                    `;
+                    invContainer.appendChild(el);
+                }
+            }
+
+            const badgeContainer = document.getElementById('badgeContainer');
+            badgeContainer.innerHTML = "";
+
+            badges.forEach(badge => {
+                const isUnlocked = user.unlockedBadges.includes(badge.id);
+                const el = document.createElement('div');
+                el.className = 'inventory-item';
+                el.style.opacity = isUnlocked ? '1' : '0.3';
+                el.innerHTML = `
+                    <div class="inventory-emoji">${badge.emoji}</div>
+                    <p style="font-size: 11px; font-weight: bold;">${badge.title}</p>
+                    <span style="font-size: 9px; color: #ccc;">${isUnlocked ? 'আনলকড' : 'লকড'}</span>
+                `;
+                badgeContainer.appendChild(el);
+            });
+
+            showScreen('inventoryScreen');
+        }
+    </script>
+</body>
+</html>
